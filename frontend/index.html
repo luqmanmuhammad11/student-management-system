@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">S</span><div><strong>CampusDesk</strong><small>Student Management</small></div></div>
+    <span class="status"><i></i> System dashboard</span>
+  </header>
+  <main class="container">
+    <section class="welcome">
+      <div><p class="eyebrow">ACADEMIC ADMINISTRATION</p><h1>Student Management</h1><p class="muted">Manage your student records in one simple place.</p></div>
+      <div class="welcome-icon">🎓</div>
+    </section>
+    <section class="stats">
+      <article class="stat-card"><span>Total students</span><strong id="total">0</strong><small>Registered records</small></article>
+      <article class="stat-card"><span>System status</span><strong class="online">Online</strong><small>API connection</small></article>
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Add a student</h2><p class="muted">Enter the student's information below.</p></div></div>
+      <form id="student-form">
+        <label>Full name<input name="name" placeholder="e.g. Ali Khan" required maxlength="100"></label>
+        <label>Email address<input name="email" type="email" placeholder="ali@example.com" required maxlength="150"></label>
+        <label>Course / Department<input name="course" placeholder="e.g. Software Engineering" required maxlength="100"></label>
+        <button type="submit">＋ Add student</button>
+      </form>
+      <p id="message" role="status"></p>
+    </section>
+    <section class="panel">
+      <div class="table-heading"><div><h2>Student records</h2><p class="muted">All registered students</p></div><button class="secondary" id="refresh">Refresh</button></div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Student</th><th>Email</th><th>Course</th><th>Action</th></tr></thead><tbody id="students"><tr><td colspan="5">Loading students...</td></tr></tbody></table></div>
+    </section>
+    <footer>CampusDesk · Student Management System · Learning project</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

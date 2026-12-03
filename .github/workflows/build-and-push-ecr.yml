@@ -1,0 +1,51 @@
+name: Build and push Student Management images to ECR
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "frontend/**"
+      - "backend/**"
+      - ".github/workflows/build-and-push-ecr.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials using GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build, tag, and push backend image
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t "$REGISTRY/student-management-backend:$IMAGE_TAG" ./backend
+          docker push "$REGISTRY/student-management-backend:$IMAGE_TAG"
+          docker tag "$REGISTRY/student-management-backend:$IMAGE_TAG" "$REGISTRY/student-management-backend:latest"
+          docker push "$REGISTRY/student-management-backend:latest"
+
+      - name: Build, tag, and push frontend image
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t "$REGISTRY/student-management-frontend:$IMAGE_TAG" ./frontend
+          docker push "$REGISTRY/student-management-frontend:$IMAGE_TAG"
+          docker tag "$REGISTRY/student-management-frontend:$IMAGE_TAG" "$REGISTRY/student-management-frontend:latest"
+          docker push "$REGISTRY/student-management-frontend:latest"
