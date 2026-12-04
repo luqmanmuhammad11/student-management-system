@@ -1,3 +1,4 @@
+
 name: Student Management System CI
 
 on:
@@ -21,14 +22,35 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
+      # Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      # Install dependencies
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      # Run automated tests
+      - name: Run backend tests
+        working-directory: backend
+        run: npm test
+
+      # Build backend image
       - name: Build backend image
         run: |
           docker build -t student-management-backend:latest ./backend
 
+      # Build frontend image
       - name: Build frontend image
         run: |
           docker build -t student-management-frontend:latest ./frontend
 
+      # Verify images
       - name: Verify Docker images
-        run: |
-          docker images
+        run: docker images
+
