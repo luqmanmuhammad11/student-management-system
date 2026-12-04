@@ -4,10 +4,15 @@
   "description": "REST API for Student Management System",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "jest --runInBand"
   },
   "dependencies": {
     "express": "^4.21.2",
-    "mysql2": "^3.14.0"
+    "mysql2": "^3.26.1"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "supertest": "^7.3.2"
   }
 }
