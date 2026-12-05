@@ -7,7 +7,7 @@ on:
     paths:
       - "frontend/**"
       - "backend/**"
-      - ".github/workflows/build-and-push-ecr.yml"
+      - ".github/workflows/build-and-push-ecr.yaml"
 
   pull_request:
     branches: ["main"]
@@ -18,7 +18,33 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    # MySQL database for automated testing
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root123
+          MYSQL_DATABASE: student_management
+          MYSQL_USER: student_app
+          MYSQL_PASSWORD: StudentApp123!
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot123"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    # Database environment variables
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: student_app
+      DB_PASSWORD: StudentApp123!
+      DB_NAME: student_management
+
     steps:
+      # Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v4
 
@@ -34,6 +60,17 @@ jobs:
       - name: Install backend dependencies
         working-directory: backend
         run: npm ci
+
+      # Initialize database
+      - name: Initialize test database
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mysql-client
+
+          mysql -h 127.0.0.1 \
+            -u student_app \
+            -p'StudentApp123!' \
+            student_management < backend/schema.sql
 
       # Run automated tests
       - name: Run backend tests
